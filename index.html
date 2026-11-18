@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>お弁当箱サイズ診断ツール｜年齢・食べる量からぴったりの容量mlを診断</title>
+<meta name="description" content="食べる人の年齢・食べる量・1日の動き方を選ぶだけで、お弁当箱のぴったりの容量（ml）がわかります。ご飯の量の目安や主食・主菜・副菜の3：1：2の配分、市販サイズの目安も表示。登録不要・無料。">
+<link rel="canonical" href="https://mini-tools-lab.github.io/bento-box/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="お弁当箱サイズ診断ツール">
+<meta property="og:title" content="お弁当箱サイズ診断ツール｜年齢・食べる量からぴったりの容量mlを診断">
+<meta property="og:description" content="年齢・食べる量・動き方から、お弁当箱のぴったりの容量とご飯の量の目安がすぐわかります。登録不要・無料。">
+<meta property="og:url" content="https://mini-tools-lab.github.io/bento-box/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="お弁当箱サイズ診断ツール">
+<meta name="twitter:description" content="年齢・食べる量・動き方から、お弁当箱のぴったりの容量（ml）とご飯の量の目安を診断できます。">
+<style>
+:root{
+--bg:#faf6f1; --surface:#ffffff; --surface2:#f7ece1; --text:#2b2118; --muted:#6f6156; --line:#e8dccd;
+--primary:#b45309; --primary-dark:#92400e; --primary-soft:#fef0dd; --accent:#dc2626; --accent-soft:#fdecec;
+--ok:#15803d; --radius:18px; --shadow:0 4px 24px rgba(90,50,20,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#171310; --surface:#221c17; --surface2:#2e2620; --text:#f3e9dd; --muted:#b3a294; --line:#3a312a; --primary:#f59e0b; --primary-dark:#f59e0b; --primary-soft:#3a2a12; --accent:#f87171; --accent-soft:#3d1f1a; --shadow:0 4px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+button,input,select{font:inherit;min-height:44px}
+h1,h2{font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-weight:700;line-height:1.3;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+.hero{padding:8px 2px 18px}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:.02em}
+.hero h1 span{color:var(--primary)}
+.hero p{color:var(--muted);margin:8px 0 0;font-size:15px;max-width:640px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.field{margin-bottom:14px}
+.field label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+select,input{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text);width:100%}
+select:focus,input:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+th{background:var(--surface2)}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+.res{margin-top:6px;border-top:1px dashed var(--line);padding-top:10px}
+.res dl{margin:0}
+.res .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:14px}
+.res dt{color:var(--muted)}
+.res dd{margin:0;font-weight:700}
+.res .row.big{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.res .row.big dt{color:var(--text);font-weight:700;font-size:15px}
+.res .row.big dd{font-size:24px;font-weight:900;color:var(--primary)}
+.result{margin-top:16px;background:var(--primary);color:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);text-align:center}
+@media(prefers-color-scheme:dark){.result{background:#5c3405}}
+.result .r-label{font-size:14px;font-weight:700;opacity:.95}
+.result .r-amount{font-size:34px;font-weight:900;line-height:1.3;margin:4px 0}
+.result .r-note{margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-size:14px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid var(--primary);color:var(--primary);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--surface)}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.stack{margin-top:16px}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+footer a{color:var(--primary);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>お弁当箱<span>サイズ診断</span>ツール</h1>
+<p>「何mlの弁当箱を買えばいい？」に、年齢・食べる量・1日の動き方から答えます。ぴったりの容量と、ご飯の量・おかずの配分の目安までまとめて表示します。</p>
+</header>
+
+<section class="card" aria-labelledby="diag-h">
+<h2 id="diag-h"><span class="num">1</span>食べる人を選ぶ</h2>
+<p class="hint">容量の目安は「お弁当箱の容積ml ≒ 1食分のエネルギーkcal」という考え方を土台に、年齢・性別の目安表から出しています。詳しくは<a href="guide.html">解説ページ</a>へ。</p>
+<div class="field">
+<label for="eater">食べる人</label>
+<select id="eater">
+<option value="toddler">幼児（3〜5歳）</option>
+<option value="lower">小学1〜2年生</option>
+<option value="middle">小学3〜4年生</option>
+<option value="upperF">小学5〜6年生・女子中学生</option>
+<option value="upperM">小学5〜6年生・男子中学生</option>
+<option value="highF">高校生・女子</option>
+<option value="highM">高校生・男子</option>
+<option value="adultF" selected>成人女性</option>
+<option value="adultM">成人男性</option>
+<option value="active">運動量が多い人（運動部・体力仕事）</option>
+</select>
+</div>
+<div class="field">
+<label for="appetite">食べる量（ふだんの食欲）</label>
+<select id="appetite">
+<option value="less">少食なほう</option>
+<option value="normal" selected>ふつう</option>
+<option value="more">よく食べるほう</option>
+</select>
+</div>
+<div class="field">
+<label for="activity">1日の動き方</label>
+<select id="activity">
+<option value="desk">座り仕事・室内中心</option>
+<option value="normal" selected>ふつう（通勤・通学で歩く程度）</option>
+<option value="active">よく動く・運動部・体力仕事</option>
+</select>
+</div>
+</section>
+
+<div class="result" id="result" aria-live="polite">
+<div class="r-label">おすすめの容量</div>
+<div class="r-amount" id="verdict">600〜700ml</div>
+<div class="r-note" id="verdict-note">成人女性・ふつうの食欲・ふつうの動き方の場合の目安です。容量のちょうど真ん中（650ml）で詰めると、ご飯は約140g、1食の目安は約650kcalになります。</div>
+</div>
+
+<section class="card stack" aria-labelledby="detail-h">
+<h2 id="detail-h"><span class="num">2</span>詰め方の目安</h2>
+<p class="hint">おすすめ容量の真ん中の値で詰めた場合の内訳です。主食・主菜・副菜を <strong>3：1：2</strong> の面積で詰める考え方（「3・1・2弁当箱法」として知られる詰め方）にもとづいています。</p>
+<div class="res" aria-live="polite">
+<dl>
+<div class="row big"><dt>容量の目安（真ん中の値）</dt><dd id="midCap">650ml</dd></div>
+<div class="row"><dt>ご飯の量の目安</dt><dd id="rice">約140g</dd></div>
+<div class="row"><dt>1食のエネルギーの目安</dt><dd id="kcal">約650kcal</dd></div>
+<div class="row"><dt>主食（ご飯・パンなど）</dt><dd id="staple">約330ml（全体の半分）</dd></div>
+<div class="row"><dt>主菜（肉・魚など）</dt><dd id="main">約110ml</dd></div>
+<div class="row"><dt>副菜（野菜料理など）</dt><dd id="side">約210ml</dd></div>
+<div class="row"><dt>おすすめのタイプ</dt><dd id="boxtype">1段型、または2段スリム型</dd></div>
+</dl>
+</div>
+<p class="note" id="detail-note">ご飯の量は「容量 × 0.22」で出した目安です。700mlの箱なら約150gと、よく使われる目安とほぼ一致します。</p>
+<h2 style="margin-top:16px">市販サイズの目安</h2>
+<p class="hint">おすすめの範囲に入る、よく売られている容量です。この中から選ぶと失敗しにくくなります。</p>
+<div class="chips" id="sizes" aria-live="polite"><span class="chip">600ml</span><span class="chip">650ml</span><span class="chip">700ml</span></div>
+</section>
+
+<div class="grid stack">
+<section class="card" aria-labelledby="measure-h">
+<h2 id="measure-h">今の弁当箱の容量を調べる</h2>
+<p class="hint">容量が書いていない弁当箱は、内側の寸法から概算できます。縦・横・深さ（内寸・cm）を入れてください。</p>
+<div class="field">
+<label for="len">縦（内寸・cm）</label>
+<input id="len" type="number" inputmode="decimal" min="0" step="0.1" value="18">
+</div>
+<div class="field">
+<label for="wid">横（内寸・cm）</label>
+<input id="wid" type="number" inputmode="decimal" min="0" step="0.1" value="11">
+</div>
+<div class="field">
+<label for="dep">深さ（内寸・cm）</label>
+<input id="dep" type="number" inputmode="decimal" min="0" step="0.1" value="4.5">
+</div>
+<div class="res" aria-live="polite">
+<dl>
+<div class="row big"><dt>容量の目安</dt><dd id="volResult">約713〜891ml</dd></div>
+</dl>
+</div>
+<p class="note">※ 1cm³ ＝ 1ml として計算しています。角の丸みやフタの形状で実際はこの8〜9割程度になることが多いため、幅を持たせて表示しています。正確には計量カップで水を入れて測るのが確実です。</p>
+</section>
+
+<section class="card" aria-labelledby="table-h">
+<h2 id="table-h">年齢・性別ごとの容量の目安表</h2>
+<p class="hint">診断の土台になっている目安です。成長期や運動量で幅があります。</p>
+<table>
+<tr><th>食べる人</th><th>容量の目安</th></tr>
+<tr><td>幼児（3〜5歳）</td><td>350〜400ml</td></tr>
+<tr><td>小学1〜2年生</td><td>450〜500ml</td></tr>
+<tr><td>小学3〜4年生</td><td>550〜600ml</td></tr>
+<tr><td>小学5〜6年生・女子中学生</td><td>650〜800ml</td></tr>
+<tr><td>小学5〜6年生・男子中学生</td><td>750〜900ml</td></tr>
+<tr><td>高校生・女子</td><td>800〜900ml</td></tr>
+<tr><td>高校生・男子</td><td>900〜1,000ml</td></tr>
+<tr><td>成人女性</td><td>600〜700ml</td></tr>
+<tr><td>成人男性</td><td>800〜900ml</td></tr>
+<tr><td>運動量が多い人</td><td>900〜1,100ml</td></tr>
+</table>
+<p class="note">※ 食べる量・動き方で上下します。「少食なほう」は−100ml、「よく食べるほう」は＋100ml、「座り仕事中心」は−50ml、「よく動く」は＋50mlで調整しています。</p>
+</section>
+</div>
+
+<section class="card stack" aria-labelledby="about-h">
+<h2 id="about-h">このツールについて</h2>
+<p class="hint">お弁当箱のサイズ選びでよく使われる「容量ml ≒ 1食分のエネルギーkcal」という目安と、年齢・性別ごとの容量表をもとに、食べる量と動き方で調整して診断しています。あくまで目安です。体格・体調・その日の活動量で前後するため、「いつも残す」「いつも足りない」と感じたら、1サイズ上下させてみてください。</p>
+<p class="hint">入力した内容はどこにも送信されません。ブラウザの中だけで計算しています。</p>
+<p class="hint"><a href="guide.html">解説ページ：お弁当箱のサイズの選び方と詰め方</a>では、目安の根拠や1段・2段の選び方、買い替えのタイミングをまとめています。</p>
+</section>
+
+<footer>
+<p>お弁当箱サイズ診断ツール｜<a href="guide.html">解説ページ</a>｜容量・ご飯の量は目安です。体格や体調に合わせて調整してください。</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+// === CALC LOGIC START ===
+// 食べる人ごとの容量の目安（ml）。年齢・性別ごとの容量表にもとづく。
+var EATERS = {
+  toddler: { label: "幼児（3〜5歳）", min: 350, max: 400, child: true },
+  lower:   { label: "小学1〜2年生", min: 450, max: 500, child: true },
+  middle:  { label: "小学3〜4年生", min: 550, max: 600, child: true },
+  upperF:  { label: "小学5〜6年生・女子中学生", min: 650, max: 800, child: true },
+  upperM:  { label: "小学5〜6年生・男子中学生", min: 750, max: 900, child: true },
+  highF:   { label: "高校生・女子", min: 800, max: 900 },
+  highM:   { label: "高校生・男子", min: 900, max: 1000 },
+  adultF:  { label: "成人女性", min: 600, max: 700 },
+  adultM:  { label: "成人男性", min: 800, max: 900 },
+  active:  { label: "運動量が多い人（運動部・体力仕事）", min: 900, max: 1100 }
+};
+var APPETITE_ADJ = { less: -100, normal: 0, more: 100 };
+var ACTIVITY_ADJ = { desk: -50, normal: 0, active: 50 };
+var MARKET_SIZES = [360, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1100, 1200];
+var MIN_CAP = 250, MAX_CAP = 1300;
+
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function round10(n){ return Math.round(n / 10) * 10; }
+
+// 診断の中心。食べる人・食欲・動き方から容量の範囲と内訳を返す。
+// 戻り値: { eaterLabel, min, max, mid, riceG, kcal, stapleMl, mainMl, sideMl, type, sizes[], notes[] }
+function diagnose(eaterId, appetiteId, activityId){
+  var e = EATERS[eaterId] || EATERS.adultF;
+  var ap = APPETITE_ADJ[appetiteId]; if (ap === undefined) ap = 0;
+  var ac = ACTIVITY_ADJ[activityId]; if (ac === undefined) ac = 0;
+  var min = clamp(round10(e.min + ap + ac), MIN_CAP, MAX_CAP);
+  var max = clamp(round10(e.max + ap + ac), MIN_CAP, MAX_CAP);
+  if (min > max) { var t = min; min = max; max = t; }
+  var mid = round10((min + max) / 2);
+  var riceG = round10(mid * 0.22);
+  var stapleMl = round10(mid * 0.5);
+  var mainMl = round10(mid / 6);
+  var sideMl = mid - stapleMl - mainMl;
+  var type;
+  if (e.child) type = "1段型（開けやすく、中身が安定するもの）";
+  else if (max <= 700) type = "1段型、または2段スリム型";
+  else type = "1段深型、または2段型";
+  var sizes = MARKET_SIZES.filter(function(s){ return s >= min && s <= max; });
+  if (sizes.length === 0) sizes = [nearestSize(mid)];
+  var notes = [];
+  if (max > 1000) notes.push("1,000mlを超える場合は、大きな1段型・2段型のほか、おにぎりなど補食との組み合わせも検討してください。");
+  if (e.child) notes.push("子どものお弁当箱は「食べきれる量」を優先し、小さめから始めるのがおすすめです。成長に合わせて買い替えていきます。");
+  if (min < 400) notes.push("容量が小さい場合は、別途おにぎりやフルーツなど補食を添えると調整しやすくなります。");
+  return { eaterLabel: e.label, min: min, max: max, mid: mid, riceG: riceG, kcal: mid,
+    stapleMl: stapleMl, mainMl: mainMl, sideMl: sideMl, type: type, sizes: sizes, notes: notes };
+}
+function nearestSize(mid){
+  var best = MARKET_SIZES[0], bestDiff = Math.abs(mid - best);
+  for (var i = 1; i < MARKET_SIZES.length; i++){
+    var d = Math.abs(mid - MARKET_SIZES[i]);
+    if (d < bestDiff) { bestDiff = d; best = MARKET_SIZES[i]; }
+  }
+  return best;
+}
+// 今の弁当箱の容量を内寸から概算。角の丸み等を考慮して8〜9割の幅で返す。
+// 戻り値: { raw, low, high }（ml）。不正入力は { raw: 0, low: 0, high: 0 }。
+function estimateBoxVolume(len, wid, dep){
+  len = Number(len); wid = Number(wid); dep = Number(dep);
+  if (!isFinite(len) || !isFinite(wid) || !isFinite(dep) || len <= 0 || wid <= 0 || dep <= 0)
+    return { raw: 0, low: 0, high: 0 };
+  var raw = Math.round(len * wid * dep);
+  return { raw: raw, low: Math.round(raw * 0.8), high: raw };
+}
+// === CALC LOGIC END ===
+
+function fmt(n){ return n.toLocaleString("ja-JP"); }
+function val(id){ return document.getElementById(id).value; }
+function calc(){
+  var r = diagnose(val("eater"), val("appetite"), val("activity"));
+  document.getElementById("verdict").textContent = fmt(r.min) + "〜" + fmt(r.max) + "ml";
+  var note = r.eaterLabel + "の場合の目安です。容量のちょうど真ん中（" + fmt(r.mid) + "ml）で詰めると、ご飯は約" + fmt(r.riceG) + "g、1食の目安は約" + fmt(r.kcal) + "kcalになります。";
+  if (r.notes.length) note += " " + r.notes.join(" ");
+  document.getElementById("verdict-note").textContent = note;
+  document.getElementById("midCap").textContent = fmt(r.mid) + "ml";
+  document.getElementById("rice").textContent = "約" + fmt(r.riceG) + "g";
+  document.getElementById("kcal").textContent = "約" + fmt(r.kcal) + "kcal";
+  document.getElementById("staple").textContent = "約" + fmt(r.stapleMl) + "ml（全体の半分）";
+  document.getElementById("main").textContent = "約" + fmt(r.mainMl) + "ml";
+  document.getElementById("side").textContent = "約" + fmt(r.sideMl) + "ml";
+  document.getElementById("boxtype").textContent = r.type;
+  document.getElementById("sizes").innerHTML = r.sizes.map(function(s){
+    return '<span class="chip">' + fmt(s) + "ml</span>";
+  }).join("");
+  var v = estimateBoxVolume(val("len"), val("wid"), val("dep"));
+  document.getElementById("volResult").textContent =
+    v.raw === 0 ? "—" : "約" + fmt(v.low) + "〜" + fmt(v.high) + "ml";
+}
+["eater","appetite","activity","len","wid","dep"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", calc);
+  document.getElementById(id).addEventListener("change", calc);
+});
+calc();
+</script>
+</body>
+</html>
